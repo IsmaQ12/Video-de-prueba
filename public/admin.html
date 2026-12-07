@@ -67,13 +67,13 @@
       </div>
 
       <div class="campo">
-        <label>Enlace de la imagen miniatura (URL o ruta local)</label>
-        <input type="text" id="miniatura" placeholder="https://... o media/portada1.jpg" required>
+        <label>Enlace de la imagen miniatura (URL)</label>
+        <input type="text" id="miniatura" placeholder="https://..." required>
       </div>
 
       <div class="campo">
-        <label>Enlace del video (URL .mp4 o ruta local)</label>
-        <input type="text" id="videoUrl" placeholder="https://... o media/video1.mp4" required>
+        <label>Enlace del video (URL .mp4 de R2)</label>
+        <input type="text" id="videoUrl" placeholder="https://pub-....r2.dev/..." required>
       </div>
 
       <button type="submit" class="btn-guardar">Publicar en la galería</button>
@@ -86,35 +86,13 @@
   </div>
 
   <script>
-    const CLAVE_MAESTRA = "1234"; // Cámbiala por tu propia contraseña
-    const videosIniciales = [
-      {
-        id: 1,
-        titulo: "Título del primer video de prueba",
-        duracion: "12:45",
-        tags: ["tutoriales", "guia"],
-        miniatura: "https://via.placeholder.com/320x180/222/fff?text=Video+1",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-      },
-      {
-        id: 2,
-        titulo: "Análisis rápido de ejemplo",
-        duracion: "08:15",
-        tags: ["analisis"],
-        miniatura: "https://via.placeholder.com/320x180/333/fff?text=Video+2",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
-      },
-      {
-        id: 3,
-        titulo: "Vlog de prueba en la ciudad",
-        duracion: "15:20",
-        tags: ["vlogs", "tutoriales"],
-        miniatura: "https://via.placeholder.com/320x180/444/fff?text=Video+3",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
-      }
-    ];
+    let videos = [];
 
-    let videos = JSON.parse(localStorage.getItem("misVideos")) || videosIniciales;
+    async function cargarVideos() {
+      const res = await fetch("/api/videos");
+      videos = await res.json();
+      dibujarLista();
+    }
 
     function dibujarLista() {
       const cont = document.getElementById("lista-actual");
@@ -126,37 +104,54 @@
       `).join("");
     }
 
-    window.borrarVideo = function(id) {
-      videos = videos.filter(v => v.id !== id);
-      localStorage.setItem("misVideos", JSON.stringify(videos));
-      dibujarLista();
-    };
+    window.borrarVideo = async function(id) {
+      const clave = document.getElementById("clave").value || prompt("Escribe la clave de administrador:");
+      if (!clave) return;
 
-    document.getElementById("form-subida").addEventListener("submit", (e) => {
-      e.preventDefault();
-      const clave = document.getElementById("clave").value;
-      if (clave !== CLAVE_MAESTRA) {
-        alert("Clave incorrecta");
+      const res = await fetch(`/api/videos/${id}`, {
+        method: "DELETE",
+        headers: { "x-admin-key": clave }
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "No se pudo eliminar");
         return;
       }
 
-      const nuevo = {
-        id: Date.now(),
+      await cargarVideos();
+    };
+
+    document.getElementById("form-subida").addEventListener("submit", async (e) => {
+      e.preventDefault();
+
+      const payload = {
+        clave: document.getElementById("clave").value,
         titulo: document.getElementById("titulo").value.trim(),
         duracion: document.getElementById("duracion").value.trim(),
-        tags: document.getElementById("tags").value.split(",").map(t => t.trim().toLowerCase()).filter(Boolean),
+        tags: document.getElementById("tags").value,
         miniatura: document.getElementById("miniatura").value.trim(),
         videoUrl: document.getElementById("videoUrl").value.trim()
       };
 
-      videos.unshift(nuevo);
-      localStorage.setItem("misVideos", JSON.stringify(videos));
+      const res = await fetch("/api/videos", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        alert(data.error || "No se pudo guardar");
+        return;
+      }
+
       e.target.reset();
-      dibujarLista();
-      alert("¡Video publicado! Ya aparece en index.html");
+      await cargarVideos();
+      alert("¡Video publicado! Ya está disponible en el servidor.");
     });
 
-    dibujarLista();
+    cargarVideos();
   </script>
 </body>
 </html>
