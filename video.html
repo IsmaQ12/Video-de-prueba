@@ -31,55 +31,41 @@
   </div>
 
   <script>
-    const videosIniciales = [
-      {
-        id: 1,
-        titulo: "Título del primer video de prueba",
-        duracion: "12:45",
-        tags: ["tutoriales", "guia"],
-        miniatura: "https://via.placeholder.com/320x180/222/fff?text=Video+1",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
-      },
-      {
-        id: 2,
-        titulo: "Análisis rápido de ejemplo",
-        duracion: "08:15",
-        tags: ["analisis"],
-        miniatura: "https://via.placeholder.com/320x180/333/fff?text=Video+2",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
-      },
-      {
-        id: 3,
-        titulo: "Vlog de prueba en la ciudad",
-        duracion: "15:20",
-        tags: ["vlogs", "tutoriales"],
-        miniatura: "https://via.placeholder.com/320x180/444/fff?text=Video+3",
-        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+    async function iniciarReproductor() {
+      const params = new URLSearchParams(window.location.search);
+      const idBuscado = Number(params.get("id"));
+
+      const player = document.getElementById("reproductor");
+      const tituloEl = document.getElementById("titulo-video");
+      const tagsEl = document.getElementById("tags-video");
+
+      try {
+        const res = await fetch("/api/videos");
+        const videos = await res.json();
+        const video = videos.find((v) => v.id === idBuscado) || videos[0];
+
+        if (video) {
+          document.title = video.titulo;
+          player.poster = video.miniatura;
+          player.src = video.videoUrl;
+          player.load();
+          tituloEl.textContent = video.titulo;
+          tagsEl.textContent = (video.tags || []).map((t) => "#" + t).join(" ");
+
+          player.addEventListener("error", () => {
+            console.error("Error del reproductor:", player.error);
+            tituloEl.textContent = `${video.titulo} (No se pudo reproducir este formato/enlace)`;
+          });
+        } else {
+          tituloEl.textContent = "Video no encontrado";
+        }
+      } catch (err) {
+        console.error("Error al obtener el video:", err);
+        tituloEl.textContent = "Error cargando el video";
       }
-    ];
-
-    const videos = JSON.parse(localStorage.getItem("misVideos")) || videosIniciales;
-    const params = new URLSearchParams(window.location.search);
-    const idBuscado = Number(params.get("id"));
-    const video = videos.find((v) => v.id === idBuscado) || videos[0];
-
-    const player = document.getElementById("reproductor");
-    const tituloEl = document.getElementById("titulo-video");
-    const tagsEl = document.getElementById("tags-video");
-
-    if (video) {
-      document.title = video.titulo;
-      player.poster = video.miniatura;
-      player.src = video.videoUrl;
-      player.load();
-      tituloEl.textContent = video.titulo;
-      tagsEl.textContent = video.tags.map((t) => "#" + t).join(" ");
-
-      player.addEventListener("error", () => {
-        console.error("Error del reproductor:", player.error);
-        tituloEl.textContent = `${video.titulo} (No se pudo reproducir este formato/enlace)`;
-      });
     }
+
+    iniciarReproductor();
   </script>
 </body>
 </html>
