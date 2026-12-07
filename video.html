@@ -69,12 +69,16 @@
 
     if (video) {
       document.title = video.titulo;
-      player.src = video.videoUrl;
       player.poster = video.miniatura;
+      player.src = video.videoUrl;
+      player.load();
       tituloEl.textContent = video.titulo;
       tagsEl.textContent = video.tags.map((t) => "#" + t).join(" ");
-    } else {
-      tituloEl.textContent = "Video no encontrado";
+
+      player.addEventListener("error", () => {
+        console.error("Error del reproductor:", player.error);
+        tituloEl.textContent = `${video.titulo} (No se pudo reproducir este formato/enlace)`;
+      });
     }
   </script>
 </body>
