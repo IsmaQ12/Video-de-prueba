@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi Catálogo de Videos</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="navbar">
+    <h1>Mi Portal</h1>
+    <input type="text" id="buscador" placeholder="Buscar por título o etiqueta...">
+  </header>
+
+  <nav class="etiquetas-bar" id="lista-etiquetas">
+    <button class="tag active" data-tag="todos">Todos</button>
+    <button class="tag" data-tag="tutoriales">Tutoriales</button>
+    <button class="tag" data-tag="analisis">Análisis</button>
+    <button class="tag" data-tag="vlogs">Vlogs</button>
+  </nav>
+
+  <main class="grid-videos" id="contenedor-videos">
+    <!-- Ejemplo de tarjeta de video -->
+    <article class="video-card" data-tags="tutoriales">
+      <a href="video.html?id=1">
+        <div class="thumbnail">
+          <img src="https://via.placeholder.com/320x180" alt="Miniatura">
+          <span class="duracion">12:45</span>
+        </div>
+        <div class="info">
+          <h3>Título del primer video de prueba</h3>
+          <p class="tags-texto">#tutoriales #guia</p>
+        </div>
+      </a>
+    </article>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
