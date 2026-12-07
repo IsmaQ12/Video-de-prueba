@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reproductor de Video</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .contenedor-player { max-width: 900px; margin: 0 auto; }
+    .volver {
+      display: inline-block; margin-bottom: 20px; color: #fff;
+      background: #252525; padding: 8px 14px; border-radius: 6px; text-decoration: none;
+    }
+    .volver:hover { background: #e50914; }
+    video { width: 100%; border-radius: 8px; background: #000; max-height: 70vh; }
+    .detalle-video { margin-top: 16px; }
+    .detalle-video h2 { font-size: 1.4rem; margin-bottom: 8px; }
+  </style>
+</head>
+<body>
+  <div class="contenedor-player">
+    <a href="index.html" class="volver">← Volver al catálogo</a>
+
+    <div id="zona-reproductor">
+      <video id="reproductor" controls preload="metadata"></video>
+      <div class="detalle-video">
+        <h2 id="titulo-video">Cargando...</h2>
+        <p class="tags-texto" id="tags-video"></p>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const videosIniciales = [
+      {
+        id: 1,
+        titulo: "Título del primer video de prueba",
+        duracion: "12:45",
+        tags: ["tutoriales", "guia"],
+        miniatura: "https://via.placeholder.com/320x180/222/fff?text=Video+1",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerBlazes.mp4"
+      },
+      {
+        id: 2,
+        titulo: "Análisis rápido de ejemplo",
+        duracion: "08:15",
+        tags: ["analisis"],
+        miniatura: "https://via.placeholder.com/320x180/333/fff?text=Video+2",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerEscapes.mp4"
+      },
+      {
+        id: 3,
+        titulo: "Vlog de prueba en la ciudad",
+        duracion: "15:20",
+        tags: ["vlogs", "tutoriales"],
+        miniatura: "https://via.placeholder.com/320x180/444/fff?text=Video+3",
+        videoUrl: "https://commondatastorage.googleapis.com/gtv-videos-bucket/sample/ForBiggerFun.mp4"
+      }
+    ];
+
+    const videos = JSON.parse(localStorage.getItem("misVideos")) || videosIniciales;
+    const params = new URLSearchParams(window.location.search);
+    const idBuscado = Number(params.get("id"));
+    const video = videos.find((v) => v.id === idBuscado) || videos[0];
+
+    const player = document.getElementById("reproductor");
+    const tituloEl = document.getElementById("titulo-video");
+    const tagsEl = document.getElementById("tags-video");
+
+    if (video) {
+      document.title = video.titulo;
+      player.src = video.videoUrl;
+      player.poster = video.miniatura;
+      tituloEl.textContent = video.titulo;
+      tagsEl.textContent = video.tags.map((t) => "#" + t).join(" ");
+    } else {
+      tituloEl.textContent = "Video no encontrado";
+    }
+  </script>
+</body>
+</html>

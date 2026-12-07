@@ -1,0 +1,12 @@
+{
+  "name": "mi-portal-videos",
+  "version": "1.0.0",
+  "description": "Portal de videos con backend en Node.js y Express",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.1"
+  }
+}
